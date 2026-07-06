@@ -3,11 +3,10 @@ using UnityEngine;
 
 public class PlayerUI : MonoBehaviour
 {
-    public PlayerHealth playerHealth;
     public TMP_Text livesText;
 
-    void Update()
+    public void UpdateLives(int lives)
     {
-        livesText.text = "Lives: " + playerHealth.lives;
+        livesText.text = "Lives: " + lives;
     }
 }
