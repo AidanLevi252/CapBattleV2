@@ -16,12 +16,14 @@ Down arrow: Slam (if in air and in range)
 Space: Jump
 
 Objectives for this sprint:
-- Basic movement for player
-- ensure contact triggers between stage and opponent
-- ensure player can die and respawn in neutral position
-- Life count UI implementation
-- Contacted art designer for sprite designs and commission
+- Updated movement for player using new input manager
+- ensure contact triggers between opponent and ensure true collisions are functional
+- Fixed Camera positioning to follow player
+- Implemented enemy NPC 
+- Implemented UI for enemy NPC lives
+- Created fixed respawn point for player 2/enemy
 Designer note:
-This is why the player stage doesn't seem as intentional right now. I reached out to one of my old graphic designer friends to design a custom player, opponent, and ring skin. It should be in by next checkpoint and really tie the visual elements in. Apologies for not having it sooner... you know how artists get. 
+- Future implementation requires visual polish from art designers. Dud not like their initial so sent it back for another try.
+- Also, need to speak with you on how to better create a NPC follower.
 
 

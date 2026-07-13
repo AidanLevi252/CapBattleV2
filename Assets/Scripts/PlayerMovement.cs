@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 [RequireComponent(typeof(Rigidbody))]
 public class PlayerMovement : MonoBehaviour
@@ -13,44 +14,71 @@ public class PlayerMovement : MonoBehaviour
     public LayerMask groundLayer;
 
     private Rigidbody rb;
+    private PlayerControls1 controls;
 
-    private float moveInput;
+    private Vector2 moveInput;
 
     public bool IsGrounded { get; private set; }
 
-    void Start()
+    private void Awake()
     {
+        controls = new PlayerControls1();
         rb = GetComponent<Rigidbody>();
     }
 
-    void Update()
+    private void OnEnable()
     {
-     
-        moveInput = Input.GetAxisRaw("Horizontal");
+        controls.Enable();
 
-       
+        controls.Player.Jump.performed += OnJump;
+        controls.Player.Slam.performed += OnSlam;
+    }
+
+    private void OnDisable()
+    {
+        controls.Player.Jump.performed -= OnJump;
+        controls.Player.Slam.performed -= OnSlam;
+
+        controls.Disable();
+    }
+
+    private void Update()
+    {
+        moveInput = controls.Player.Move.ReadValue<Vector2>();
+
         IsGrounded = Physics.CheckSphere(
             groundCheck.position,
             groundDistance,
             groundLayer
         );
 
-       
-        if (Input.GetButtonDown("Jump") && IsGrounded)
-        {
-            rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
-        }
+        Debug.Log(IsGrounded);
     }
 
-    void FixedUpdate()
+    private void FixedUpdate()
     {
         Vector3 velocity = rb.linearVelocity;
 
-        velocity.x = moveInput * moveSpeed;
-
-        
+        velocity.x = moveInput.x * moveSpeed;
         velocity.z = 0f;
 
         rb.linearVelocity = velocity;
     }
+
+    private void OnJump(InputAction.CallbackContext context)
+    {
+        if (!IsGrounded)
+            return;
+
+        rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+    }
+
+    private void OnSlam(InputAction.CallbackContext context)
+    {
+        if (IsGrounded)
+            return;
+
+        Debug.Log("SLAM");
+    }
+
 }

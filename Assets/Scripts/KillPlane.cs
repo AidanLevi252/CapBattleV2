@@ -6,21 +6,27 @@ public class KillPlane : MonoBehaviour
     {
         Debug.Log("TRIGGER HIT: " + other.name);
 
-        PlayerHealth health = other.GetComponentInParent<PlayerHealth>();
+        FighterHealth health =
+            other.GetComponentInParent<FighterHealth>();
 
         if (health == null)
         {
-            Debug.LogError("PlayerHealth NOT FOUND in parent of: " + other.name);
+            Debug.LogError(
+                "FighterHealth NOT FOUND: " + other.name
+            );
+
             return;
         }
 
-        Debug.Log("PlayerHealth FOUND via parent: " + health.name);
-
-        PlayerRespawn respawn = health.GetComponent<PlayerRespawn>();
+        FighterRespawn respawn =
+            health.GetComponent<FighterRespawn>();
 
         if (respawn == null)
         {
-            Debug.LogError("PlayerRespawn NOT FOUND on Player root");
+            Debug.LogError(
+                "FighterRespawn NOT FOUND: " + health.name
+            );
+
             return;
         }
 
