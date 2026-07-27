@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class FighterRespawn : MonoBehaviour
 {
+    [Header("Spawn Settings")]
     public Transform spawnPoint;
 
     private Rigidbody rb;
@@ -13,9 +14,20 @@ public class FighterRespawn : MonoBehaviour
 
     public void Respawn()
     {
+        if (spawnPoint == null)
+        {
+            Debug.LogError(
+                "SpawnPoint not assigned on FighterRespawn!"
+            );
+            return;
+        }
+
+        transform.position = spawnPoint.position;
+
         rb.linearVelocity = Vector3.zero;
         rb.angularVelocity = Vector3.zero;
 
-        transform.position = spawnPoint.position;
+        rb.Sleep();
+        rb.WakeUp();
     }
 }

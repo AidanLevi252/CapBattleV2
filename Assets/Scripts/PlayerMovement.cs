@@ -4,14 +4,17 @@ using UnityEngine.InputSystem;
 [RequireComponent(typeof(Rigidbody))]
 public class PlayerMovement : MonoBehaviour
 {
-    [Header("Movement")]
-    public float moveSpeed = 6f;
-    public float jumpForce = 8f;
+    [Header("Movement Settings")]
+    [SerializeField] private float moveSpeed = 7f;
+    [SerializeField] private float rotationSpeed = 12f;
+
+    [Header("Jump Settings")]
+    [SerializeField] private float jumpForce = 8f;
 
     [Header("Ground Check")]
-    public Transform groundCheck;
-    public float groundDistance = 0.25f;
-    public LayerMask groundLayer;
+    [SerializeField] private Transform groundCheck;
+    [SerializeField] private float groundCheckRadius = 0.25f;
+    [SerializeField] private LayerMask groundLayer;
 
     private Rigidbody rb;
     private PlayerControls1 controls;
@@ -22,22 +25,20 @@ public class PlayerMovement : MonoBehaviour
 
     private void Awake()
     {
-        controls = new PlayerControls1();
         rb = GetComponent<Rigidbody>();
+        controls = new PlayerControls1();
     }
 
     private void OnEnable()
     {
         controls.Enable();
 
-        controls.Player.Jump.performed += OnJump;
-        controls.Player.Slam.performed += OnSlam;
+        controls.Player.Jump.performed += Jump;
     }
 
     private void OnDisable()
     {
-        controls.Player.Jump.performed -= OnJump;
-        controls.Player.Slam.performed -= OnSlam;
+        controls.Player.Jump.performed -= Jump;
 
         controls.Disable();
     }
@@ -46,39 +47,82 @@ public class PlayerMovement : MonoBehaviour
     {
         moveInput = controls.Player.Move.ReadValue<Vector2>();
 
-        IsGrounded = Physics.CheckSphere(
-            groundCheck.position,
-            groundDistance,
-            groundLayer
-        );
-
-        Debug.Log(IsGrounded);
+        CheckGrounded();
     }
 
     private void FixedUpdate()
     {
+        MovePlayer();
+        RotatePlayer();
+    }
+
+    private void MovePlayer()
+    {
+        Vector3 movement = new Vector3(
+            moveInput.x,
+            0f,
+            moveInput.y
+        );
+
         Vector3 velocity = rb.linearVelocity;
 
-        velocity.x = moveInput.x * moveSpeed;
-        velocity.z = 0f;
+        velocity.x = movement.x * moveSpeed;
+        velocity.z = movement.z * moveSpeed;
 
         rb.linearVelocity = velocity;
     }
 
-    private void OnJump(InputAction.CallbackContext context)
+    private void RotatePlayer()
+    {
+        if (moveInput == Vector2.zero)
+            return;
+
+        Vector3 direction = new Vector3(
+            moveInput.x,
+            0f,
+            moveInput.y
+        );
+
+        Quaternion targetRotation =
+            Quaternion.LookRotation(direction);
+
+        rb.MoveRotation(
+            Quaternion.Lerp(
+                rb.rotation,
+                targetRotation,
+                rotationSpeed * Time.fixedDeltaTime
+            )
+        );
+    }
+
+    private void Jump(InputAction.CallbackContext context)
     {
         if (!IsGrounded)
             return;
 
-        rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+        rb.AddForce(
+            Vector3.up * jumpForce,
+            ForceMode.Impulse
+        );
     }
 
-    private void OnSlam(InputAction.CallbackContext context)
+    private void CheckGrounded()
     {
-        if (IsGrounded)
+        IsGrounded = Physics.CheckSphere(
+            groundCheck.position,
+            groundCheckRadius,
+            groundLayer
+        );
+    }
+
+    private void OnDrawGizmosSelected()
+    {
+        if (groundCheck == null)
             return;
 
-        Debug.Log("SLAM");
+        Gizmos.DrawWireSphere(
+            groundCheck.position,
+            groundCheckRadius
+        );
     }
-
 }
