@@ -1,7 +1,7 @@
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody))]
-[RequireComponent(typeof(PlayerCombat))]
+[RequireComponent(typeof(TrainerCombat))]
 public class TrainerAI : MonoBehaviour
 {
     [Header("Target")]
@@ -20,7 +20,7 @@ public class TrainerAI : MonoBehaviour
 
 
     private Rigidbody rb;
-    private PlayerCombat combat;
+    private TrainerCombat combat;
 
     private float lastAttackTime;
 
@@ -28,7 +28,7 @@ public class TrainerAI : MonoBehaviour
     private void Awake()
     {
         rb = GetComponent<Rigidbody>();
-        combat = GetComponent<PlayerCombat>();
+        combat = GetComponent<TrainerCombat>();
     }
 
 
